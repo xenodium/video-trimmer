@@ -88,6 +88,7 @@
 (define-key video-trimmer-mode-map (kbd "RET") #'video-trimmer-save-trimmed-copy)
 (define-key video-trimmer-mode-map (kbd "?") #'video-trimmer-menu)
 
+;;;###autoload
 (defun video-trimmer-trim-file()
   "Open a video file for trimming.
 
