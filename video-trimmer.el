@@ -88,22 +88,22 @@
 (define-key video-trimmer-mode-map (kbd "RET") #'video-trimmer-save-trimmed-copy)
 (define-key video-trimmer-mode-map (kbd "?") #'video-trimmer-menu)
 
-(defun video-trimmer-trim-file()
-  "Open a video file for trimming.
+(defun video-trimmer-trim-file (file)
+  "Open a video FILE for trimming.
 
 If point is on a `dired' file, open for trimming."
-  (interactive)
-  (let* ((filename (if (= 1 (length (dired-get-marked-files nil nil nil t)))
-                       (nth 0 (dired-get-marked-files nil nil nil t))
-                     (read-file-name "Select video file: ")))
-         (buffer-name (format "*%s*" (file-name-nondirectory filename))))
-    (unless (video-trimmer--is-video-p filename)
+  (interactive (list (or (and (not current-prefix-arg)
+                              (derived-mode-p 'dired-mode)
+                              (dired-file-name-at-point))
+                         (read-file-name "Select video file: "))))
+  (let ((buffer (generate-new-buffer (format "*video-trimmer<%s>*" (file-name-nondirectory file)))))
+    (unless (video-trimmer--is-video-p file)
       (user-error "Not a recognized video file.  See `video-trimmer-supported-video'"))
-    (switch-to-buffer (get-buffer-create buffer-name))
+    (switch-to-buffer buffer)
     (unless (eq major-mode 'video-trimmer-mode)
       (video-trimmer-mode))
-    (setq-local video-trimmer--filename filename)
-    (when-let ((duration (video-trimmer--get-video-duration filename)))
+    (setq-local video-trimmer--filename file)
+    (when-let ((duration (video-trimmer--get-video-duration file)))
       (setq-local video-trimmer--total duration)
       (setq-local video-trimmer--trim-front 0.0)
       (setq-local video-trimmer--trim-back 0.0))
