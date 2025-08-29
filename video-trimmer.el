@@ -58,6 +58,14 @@
   :group 'video-trimmer
   :type '(repeat string))
 
+(defcustom video-trimmer-copy-options
+  '("-c:v" "libx264""-c:a" "aac")
+  "Options to pass to ffmpeg when saving a trimmed copy.
+
+To prevent re-encoding, set this value to (\"-c:v\" \"copy\" \"-c:a\" \"copy\")."
+  :group 'video-trimmer
+  :type '(repeat string))
+
 (defvar-local video-trimmer--total nil)
 (defvar-local video-trimmer--trim-front 0.0)
 (defvar-local video-trimmer--trim-back 0.0)
@@ -236,8 +244,7 @@ If point is on a `dired' file, open for trimming."
          (params `("-i" ,video-trimmer--filename
                    "-ss" ,(format "%.2f" start-time)
                    "-t" ,(format "%.2f" duration)
-                   "-c:v" "libx264"
-                   "-c:a" "aac"
+                   ,@video-trimmer-copy-options
                    "-y",output-file)))
     (message "Trimming video (re-encoding)...")
     (let ((result (apply #'call-process "ffmpeg" nil nil nil params)))
