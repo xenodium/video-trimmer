@@ -239,14 +239,22 @@ If point is on a `dired' file, open for trimming."
                    "-c:v" "libx264"
                    "-c:a" "aac"
                    "-y",output-file)))
-    (message "Trimming video (re-encoding)...")
-    (let ((result (apply #'call-process "ffmpeg" nil nil nil params)))
-      (kill-buffer)
-      (if (= result 0)
-          (progn
-            (dired-jump nil output-file)
-            (message "Saved to: %s" (file-name-nondirectory output-file)))
-        (message "Error trimming video")))))
+    (message "Trimming video...")
+    ;; (message "Trimming video (re-encoding)...")
+    (make-process :name "video-trimmer-ffmpeg"
+                  :buffer (generate-new-buffer "*ffmpeg*")
+                  :command (cons "ffmpeg" params)
+                  :noquery t
+                  :sentinel
+                  `(lambda (proc event)
+                     (when (memq (process-status proc) '(exit signal))
+                       (if (zerop (process-exit-status proc))
+                           (progn
+                             (dired-jump nil ,output-file)
+                             (message "Saved to: %s" (file-name-nondirectory ,output-file))
+                             (kill-buffer (process-buffer proc)))
+                         (message "Error trimming video. See %s"
+                                  (buffer-name (process-buffer proc)))))))))
 
 (defun video-trimmer-quit ()
   "Quit video trimming tool."
