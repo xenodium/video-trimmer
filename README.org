@@ -20,3 +20,29 @@ I wrote a little about how this utility came about in this [[https://xenodium.co
 * Trimming videos
 
 Invoke =M-x video-trimmer-trim-file= to open and trim a video. If invoked from =dired=, it opens file at point.
+
+** Step-by-step example
+
+To trim =myvideo.mp4= from 1'18'' to 1'36'':
+
+1. *Open the file*: Run =M-x video-trimmer-trim-file= and select =myvideo.mp4=
+
+2. *Set the start time (1'18'')*:
+   - Press =?= to open the menu
+   - Press =c= for Custom menu
+   - Press =f= to set front time
+   - Enter =1:18= or =78= (78 seconds)
+
+3. *Set the end time (1'36'')*:
+   - Press =c= again for Custom menu
+   - Press =b= to set back time
+   - Enter =1:36= or =96= (96 seconds)
+
+4. *Save the trimmed video*: Press =RET= to save the trimmed copy
+
+The tool will create a new file like =myvideo(1).mp4= with just the 18-second segment from 1'18'' to 1'36''.
+
+*Alternative workflow using length*:
+- Set front to =1:18=
+- Press =c= → =l= to set length
+- Enter =18= seconds (the duration you want)
